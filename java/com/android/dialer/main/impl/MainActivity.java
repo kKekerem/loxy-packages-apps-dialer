@@ -83,7 +83,11 @@ public class MainActivity extends TransactionSafeActivity
   }
 
   protected MainActivityPeer getNewPeer() {
-    return new LoxyMainActivityPeer(this);
+    if (CallLogConfigComponent.get(this).callLogConfig().isNewPeerEnabled()) {
+      return new NewMainActivityPeer(this);
+    } else {
+      return new OldMainActivityPeer(this);
+    }
   }
 
   @Override
