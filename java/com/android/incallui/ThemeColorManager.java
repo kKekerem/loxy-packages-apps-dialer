@@ -91,8 +91,12 @@ public class ThemeColorManager {
       }
     }
 
-    primaryColor = palette.mPrimaryColor;
-    secondaryColor = palette.mSecondaryColor;
+        primaryColor = 0xFF387AFF;
+    secondaryColor = 0xFF1E40AF;
+    backgroundColorTop = 0xFF0A0F1F;
+    backgroundColorMiddle = 0xFF142242;
+    backgroundColorBottom = 0xFF090B12;
+    backgroundColorSolid = 0xFF0D0E12;
   }
 
   @ColorInt
