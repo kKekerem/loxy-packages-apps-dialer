@@ -20,4 +20,35 @@
   <color name="call_accept_background">#00C853</color>
   <color name="incoming_answer_icon">#00C853</color>
   <bool name="two_button_show_button_labels">false</bool>
+
+  <!-- Loxy: Material 3 Expressive filled icon buttons for the incoming call. The size overlay
+       gives the round shape and the spring press morph. -->
+  <style name="Widget.Loxy.Answer.Button" parent="Widget.Material3Expressive.Button.IconButton.Filled">
+    <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.IconButton.Large</item>
+    <item name="android:layout_width">@dimen/loxy_two_button_size</item>
+    <item name="android:layout_height">@dimen/loxy_two_button_size</item>
+    <item name="iconSize">36dp</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+    <item name="android:paddingTop">0dp</item>
+    <item name="android:paddingBottom">0dp</item>
+    <item name="android:insetTop">0dp</item>
+    <item name="android:insetBottom">0dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:minHeight">0dp</item>
+  </style>
+
+  <style name="Widget.Loxy.Answer.Decline" parent="Widget.Loxy.Answer.Button">
+    <item name="backgroundTint">?attr/colorError</item>
+    <item name="iconTint">?attr/colorOnError</item>
+    <item name="rippleColor">?attr/colorOnError</item>
+    <item name="icon">@drawable/quantum_ic_call_end_white_24</item>
+  </style>
+
+  <!-- Container and icon colours are set in TwoButtonMethod from the harmonised call green. -->
+  <style name="Widget.Loxy.Answer.Answer" parent="Widget.Loxy.Answer.Button">
+    <item name="icon">@drawable/quantum_ic_call_white_24</item>
+  </style>
 </resources>

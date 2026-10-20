@@ -16,17 +16,14 @@
 
 package com.android.incallui.answer.impl.answermethod;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.AnimatorSet;
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
-import android.animation.ValueAnimator;
-import android.animation.ValueAnimator.AnimatorUpdateListener;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import androidx.annotation.FloatRange;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -34,14 +31,23 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import com.android.dialer.animation.LoxySpring;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.LogUtil;
 import com.android.incallui.answer.impl.answermethod.FlingUpDownTouchHandler.OnProgressChangedListener;
 import com.android.incallui.util.AccessibilityUtil;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.ColorRoles;
+import com.google.android.material.color.MaterialColors;
 
-/** Answer method that shows two buttons for answer/reject. */
-public class TwoButtonMethod extends AnswerMethod
-    implements OnClickListener, AnimatorUpdateListener {
+/**
+ * Answer method that shows two buttons for answer/reject.
+ *
+ * <p>Loxy: this is the default answer method. Both buttons are Material 3 Expressive filled icon
+ * buttons: decline in the error role, answer in the call green harmonised with the theme's
+ * primary colour (Material custom-colour roles). Exit motion is spring based.
+ */
+public class TwoButtonMethod extends AnswerMethod implements OnClickListener {
 
   private static final String STATE_HINT_TEXT = "hintText";
   private static final String STATE_INCOMING_WILL_DISCONNECT = "incomingWillDisconnect";
@@ -92,6 +98,19 @@ public class TwoButtonMethod extends AnswerMethod
 
     answerButton.setOnClickListener(this);
     declineButton.setOnClickListener(this);
+
+    // Call green as a Material custom colour: harmonised with the dynamic primary, then turned
+    // into accent / on-accent roles for the current light or dark theme.
+    if (answerButton instanceof MaterialButton) {
+      int green =
+          MaterialColors.harmonizeWithPrimary(
+              getContext(), getContext().getColor(R.color.dialer_call_green));
+      ColorRoles roles = MaterialColors.getColorRoles(getContext(), green);
+      MaterialButton answer = (MaterialButton) answerButton;
+      answer.setBackgroundTintList(ColorStateList.valueOf(roles.getAccent()));
+      answer.setIconTint(ColorStateList.valueOf(roles.getOnAccent()));
+      answer.setRippleColor(ColorStateList.valueOf(roles.getOnAccent()));
+    }
 
     if (AccessibilityUtil.isTouchExplorationEnabled(getContext())) {
       /* Falsing already handled by AccessibilityManager */
@@ -159,17 +178,25 @@ public class TwoButtonMethod extends AnswerMethod
     hintTextView.setVisibility(getActivity().isInMultiWindowMode() ? View.GONE : View.VISIBLE);
     if (!TextUtils.isEmpty(hintText) && !buttonClicked) {
       hintTextView.setText(hintText);
-      hintTextView.animate().alpha(1f).start();
+      springAlpha(hintTextView, 1f);
     } else if (incomingWillDisconnect && !buttonClicked) {
       hintTextView.setText(R.string.call_incoming_will_disconnect);
-      hintTextView.animate().alpha(1f).start();
+      springAlpha(hintTextView, 1f);
     } else {
-      hintTextView.animate().alpha(0f).start();
+      springAlpha(hintTextView, 0f);
     }
+  }
+
+  private static void springAlpha(View view, float alpha) {
+    LoxySpring.animate(view, DynamicAnimation.ALPHA, alpha, LoxySpring.STIFFNESS, true, null);
   }
 
   @Override
   public void onClick(View view) {
+    if (buttonClicked) {
+      // One decision per call: ignore a second tap while the exit spring runs.
+      return;
+    }
     if (view == answerButton) {
       answerCall();
       LogUtil.v("TwoButtonMethod.onClick", "Call answered");
@@ -183,84 +210,41 @@ public class TwoButtonMethod extends AnswerMethod
   }
 
   private void answerCall() {
-    ValueAnimator animator = ValueAnimator.ofFloat(0, 1);
-    animator.addUpdateListener(this);
-    animator.addListener(
-        new AnimatorListenerAdapter() {
-          private boolean canceled;
-
-          @Override
-          public void onAnimationCancel(Animator animation) {
-            canceled = true;
-          }
-
-          @Override
-          public void onAnimationEnd(Animator animation) {
-            if (!canceled) {
-              getParent().answerFromMethod();
-            }
-          }
-        });
-    AnimatorSet animatorSet = new AnimatorSet();
-    animatorSet.play(animator).with(createViewHideAnimation());
-    animatorSet.start();
+    finishWithSpring(1f, () -> getParent().answerFromMethod());
   }
 
   private void rejectCall() {
-    ValueAnimator animator = ValueAnimator.ofFloat(0, -1);
-    animator.addUpdateListener(this);
-    animator.addListener(
-        new AnimatorListenerAdapter() {
-          private boolean canceled;
+    finishWithSpring(-1f, () -> getParent().rejectFromMethod());
+  }
 
-          @Override
-          public void onAnimationCancel(Animator animation) {
-            canceled = true;
-          }
-
-          @Override
-          public void onAnimationEnd(Animator animation) {
-            if (!canceled) {
-              getParent().rejectFromMethod();
-            }
+  /**
+   * Springs the answer progress to {@code target} (1 answer, -1 decline) while the controls fold
+   * away, then runs {@code onSettled}.
+   */
+  private void finishWithSpring(float target, Runnable onSettled) {
+    SpringAnimation progress = new SpringAnimation(new FloatValueHolder(0f));
+    progress.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE);
+    progress.setSpring(LoxySpring.force(target, LoxySpring.STIFFNESS));
+    progress.addUpdateListener(
+        (animation, value, velocity) ->
+            getParent().onAnswerProgressUpdate(Math.max(-1f, Math.min(1f, value))));
+    progress.addEndListener(
+        (animation, canceled, value, velocity) -> {
+          if (!canceled && isAdded()) {
+            onSettled.run();
           }
         });
-    AnimatorSet animatorSet = new AnimatorSet();
-    animatorSet.play(animator).with(createViewHideAnimation());
-    animatorSet.start();
+    hideControls();
+    progress.start();
   }
 
-  @Override
-  public void onAnimationUpdate(ValueAnimator animation) {
-    getParent().onAnswerProgressUpdate(((float) animation.getAnimatedValue()));
-  }
-
-  private Animator createViewHideAnimation() {
-    ObjectAnimator answerButtonHide =
-        ObjectAnimator.ofPropertyValuesHolder(
-            answerButton,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 0f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0f));
-
-    ObjectAnimator declineButtonHide =
-        ObjectAnimator.ofPropertyValuesHolder(
-            declineButton,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 0f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0f));
-
-    ObjectAnimator answerLabelHide = ObjectAnimator.ofFloat(answerLabel, View.ALPHA, 0f);
-
-    ObjectAnimator declineLabelHide = ObjectAnimator.ofFloat(declineLabel, View.ALPHA, 0f);
-
-    ObjectAnimator hintHide = ObjectAnimator.ofFloat(hintTextView, View.ALPHA, 0f);
-
-    AnimatorSet hideSet = new AnimatorSet();
-    hideSet
-        .play(answerButtonHide)
-        .with(declineButtonHide)
-        .with(answerLabelHide)
-        .with(declineLabelHide)
-        .with(hintHide);
-    return hideSet;
+  private void hideControls() {
+    for (View button : new View[] {answerButton, declineButton}) {
+      LoxySpring.scaleTo(button, 0.6f);
+      springAlpha(button, 0f);
+    }
+    springAlpha(answerLabel, 0f);
+    springAlpha(declineLabel, 0f);
+    springAlpha(hintTextView, 0f);
   }
 }

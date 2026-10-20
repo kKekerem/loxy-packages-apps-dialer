@@ -58,6 +58,8 @@ public class AnswerMethodFactory {
       return true;
     }
 
-    return AccessibilityUtil.isTouchExplorationEnabled(activity) || activity.isInMultiWindowMode();
+    // Loxy: the two Material 3 answer / decline buttons are the default answer UI everywhere
+    // (this also covers the touch-exploration and multi-window cases of the stock check).
+    return true;
   }
 }
