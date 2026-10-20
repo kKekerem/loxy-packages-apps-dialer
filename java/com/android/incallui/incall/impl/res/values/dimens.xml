@@ -33,4 +33,8 @@
   <dimen name="paginator_dots_separation">8dp</dimen>
   <dimen name="paginator_height">38dp</dimen>
   <dimen name="paginator_width">72dp</dimen>
+
+  <!-- Loxy: big pill end-call button. -->
+  <dimen name="loxy_incall_end_call_width">104dp</dimen>
+  <dimen name="loxy_incall_end_call_height">72dp</dimen>
 </resources>

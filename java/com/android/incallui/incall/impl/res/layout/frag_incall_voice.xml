@@ -110,9 +110,10 @@
         android:clipToPadding="false"
         tools:background="@android:color/white"
         tools:visibility="gone"/>
-    <ImageButton
+    <!-- Loxy: Material 3 Expressive filled icon button (error role), big pill. -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/incall_end_call"
-        style="@style/Incall.Button.End"
+        style="@style/Widget.Loxy.Incall.EndCall"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="36dp"
         android:layout_alignParentBottom="true"

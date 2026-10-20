@@ -17,20 +17,18 @@
 
 <resources>
 
-  <style name="Dialer.Incall.TextAppearance" parent="android:TextAppearance.Material">
-    <item name="android:textColor">?android:attr/textColorSecondary</item>
-    <item name="android:textSize">18sp</item>
+  <!-- Loxy: in-call text on the Material 3 type scale and colour roles (status / duration line,
+       big caller name, button labels). -->
+  <style name="Dialer.Incall.TextAppearance" parent="TextAppearance.Material3.BodyLarge">
+    <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
   </style>
 
-  <style name="Dialer.Incall.TextAppearance.Large">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">36sp</item>
-    <item name="android:fontFamily">sans-serif-light</item>
+  <style name="Dialer.Incall.TextAppearance.Large" parent="TextAppearance.Material3.DisplaySmall">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
-  <style name="Dialer.Incall.TextAppearance.Label">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">12sp</item>
+  <style name="Dialer.Incall.TextAppearance.Label" parent="TextAppearance.Material3.LabelLarge">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
   <style name="BottomRowIcon">

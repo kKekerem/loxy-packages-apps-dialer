@@ -16,12 +16,8 @@
 
 package com.android.incallui.incall.impl;
 
-import android.animation.AnimatorInflater;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
-import android.graphics.Color;
-import android.graphics.PorterDuff.Mode;
 import android.graphics.drawable.Drawable;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -31,25 +27,32 @@ import androidx.annotation.StringRes;
 import android.text.TextUtils.TruncateAt;
 import android.util.AttributeSet;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.SoundEffectConstants;
 import android.widget.Checkable;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import com.google.android.material.button.MaterialButton;
 
-/** A button to show on the incall screen */
+/**
+ * A button to show on the incall screen.
+ *
+ * <p>Loxy: the round icon is a Material 3 (Expressive) toggle icon button ({@link
+ * MaterialButton}, tonal style) instead of a hand-drawn white circle. Its colours are the
+ * Material 3 tonal / selected roles of the theme and its shape morph on press and check is the
+ * library's own spring motion. The label below it uses the Material 3 label type style.
+ */
 public class CheckableLabeledButton extends LinearLayout implements Checkable {
 
   private static final int[] CHECKED_STATE_SET = {android.R.attr.state_checked};
-  private static final float DISABLED_STATE_OPACITY = .3f;
+  /** Material 3 disabled content opacity. */
+  private static final float DISABLED_STATE_OPACITY = .38f;
   private boolean broadcasting;
   private boolean isChecked;
   private OnCheckedChangeListener onCheckedChangeListener;
-  private ImageView iconView;
+  private MaterialButton iconView;
   @DrawableRes private int iconResource = 0;
   private TextView labelView;
-  private Drawable background;
-  private Drawable backgroundMore;
 
   public CheckableLabeledButton(Context context, AttributeSet attrs) {
     super(context, attrs);
@@ -67,11 +70,6 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     CharSequence labelText;
     boolean enabled;
 
-    backgroundMore =
-        getResources().getDrawable(R.drawable.incall_button_background_more, context.getTheme());
-    background =
-        getResources().getDrawable(R.drawable.incall_button_background, context.getTheme());
-
     TypedArray typedArray =
         context.obtainStyledAttributes(attrs, R.styleable.CheckableLabeledButton);
     icon = typedArray.getDrawable(R.styleable.CheckableLabeledButton_incall_icon);
@@ -82,27 +80,12 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     int paddingSize = getResources().getDimensionPixelOffset(R.dimen.incall_button_padding);
     setPadding(paddingSize, paddingSize, paddingSize, paddingSize);
 
-    int iconSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_size);
-    int imageSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_icon_size);
-    int iconPadding = (iconSize - imageSize) / 2;
-
-    iconView = new ImageView(context, null, android.R.style.Widget_Material_Button_Colored);
-    LayoutParams iconParams = generateDefaultLayoutParams();
-    iconParams.width = iconSize;
-    iconParams.height = iconSize;
-    iconView.setLayoutParams(iconParams);
-    iconView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
-    iconView.setImageDrawable(icon);
-    iconView.setImageTintMode(Mode.SRC_IN);
-    iconView.setImageTintList(
-        getResources().getColorStateList(R.color.incall_button_icon, context.getTheme()));
-
-    iconView.setBackground(
-        getResources().getDrawable(R.drawable.incall_button_background, context.getTheme()));
-    iconView.setDuplicateParentStateEnabled(true);
-    iconView.setElevation(getResources().getDimension(R.dimen.incall_button_elevation));
-    iconView.setStateListAnimator(
-        AnimatorInflater.loadStateListAnimator(context, R.animator.incall_button_elevation));
+    // Material 3 toggle icon button (see incall_labeled_button_icon.xml). It does not take
+    // touches itself: this view handles clicks and pushes its checked/pressed/enabled state down.
+    iconView =
+        (MaterialButton)
+            LayoutInflater.from(context).inflate(R.layout.incall_labeled_button_icon, this, false);
+    iconView.setIcon(icon);
     addView(iconView);
 
     labelView = new TextView(context);
@@ -134,20 +117,19 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     labelView.setAlpha(isEnabled() ? 1f : DISABLED_STATE_OPACITY);
   }
 
-  public void setCheckedColor(@ColorInt int color) {
-    iconView.setImageTintList(
-        new ColorStateList(
-            new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
-            new int[] {color, Color.WHITE}));
-  }
+  /**
+   * Kept for callers that pass the call's theme colour. Loxy: the checked colours are the
+   * Material 3 selected-container roles of the theme, so this is intentionally a no-op.
+   */
+  public void setCheckedColor(@ColorInt int color) {}
 
   public Drawable getIconDrawable() {
-    return iconView.getDrawable();
+    return iconView.getIcon();
   }
 
   public void setIconDrawable(@DrawableRes int drawableRes) {
     if (iconResource != drawableRes) {
-      iconView.setImageResource(drawableRes);
+      iconView.setIconResource(drawableRes);
       iconResource = drawableRes;
     }
   }
@@ -158,7 +140,11 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
 
   /** Shows or hides a little down arrow to indicate that the button will pop up a menu. */
   public void setShouldShowMoreIndicator(boolean shouldShow) {
-    iconView.setBackground(shouldShow ? backgroundMore : background);
+    // Loxy: the arrow sits after the label instead of being painted into the icon background,
+    // so the Material 3 button keeps its own container.
+    labelView.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        0, 0, shouldShow ? R.drawable.quantum_ic_arrow_drop_down_white_18 : 0, 0);
+    labelView.setCompoundDrawableTintList(labelView.getTextColors());
   }
 
   @Override
@@ -240,6 +226,8 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
       return;
     }
     isChecked = checked;
+    // Drives the Material 3 selected colours and the spring shape morph of the icon button.
+    iconView.setChecked(checked);
     refreshDrawableState();
   }
 

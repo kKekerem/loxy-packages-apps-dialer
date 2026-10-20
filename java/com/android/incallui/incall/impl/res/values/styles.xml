@@ -23,4 +23,45 @@
   <style name="DialpadContainer">
     <item name="android:layout_alignParentTop">true</item>
   </style>
+
+  <!-- Loxy: in-call control (mute, keypad, speaker, add call, hold, ...): Material 3 Expressive
+       tonal toggle icon button. Unchecked = secondary container, checked = selected (secondary)
+       container; the round-to-squircle press/check morph is the library's spring motion. -->
+  <style name="Widget.Loxy.Incall.Button" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
+    <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium</item>
+    <item name="iconSize">28dp</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+    <item name="android:paddingTop">0dp</item>
+    <item name="android:paddingBottom">0dp</item>
+    <item name="android:insetTop">0dp</item>
+    <item name="android:insetBottom">0dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:minHeight">0dp</item>
+  </style>
+
+  <!-- Loxy: the big end-call button, a Material 3 Expressive filled icon button in the error
+       role (pill shape, spring press morph). -->
+  <style name="Widget.Loxy.Incall.EndCall" parent="Widget.Material3Expressive.Button.IconButton.Filled">
+    <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.IconButton.Large</item>
+    <item name="backgroundTint">?attr/colorError</item>
+    <item name="iconTint">?attr/colorOnError</item>
+    <item name="rippleColor">?attr/colorOnError</item>
+    <item name="icon">@drawable/quantum_ic_call_end_white_36</item>
+    <item name="iconSize">32dp</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="android:layout_width">@dimen/loxy_incall_end_call_width</item>
+    <item name="android:layout_height">@dimen/loxy_incall_end_call_height</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+    <item name="android:paddingTop">0dp</item>
+    <item name="android:paddingBottom">0dp</item>
+    <item name="android:insetTop">0dp</item>
+    <item name="android:insetBottom">0dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:minHeight">0dp</item>
+  </style>
 </resources>
