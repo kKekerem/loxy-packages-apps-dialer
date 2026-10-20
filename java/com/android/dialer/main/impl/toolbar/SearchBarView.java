@@ -16,36 +16,49 @@
 
 package com.android.dialer.main.impl.toolbar;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.content.Context;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.annotation.StringRes;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
-import com.android.dialer.animation.AnimUtils;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import com.android.dialer.animation.LoxySpring;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.UiUtil;
 import com.android.dialer.util.DialerUtils;
+import com.google.android.material.card.MaterialCardView;
 import com.google.common.base.Optional;
 
-/** Search bar for {@link MainToolbar}. Mostly used to handle expand and collapse animation. */
-final class SearchBarView extends FrameLayout {
+/**
+ * Search bar for {@link MainToolbar}. Mostly used to handle expand and collapse animation.
+ *
+ * <p>Loxy: the container is a Material 3 {@link MaterialCardView} styled as the M3 search bar
+ * (surface-container-high, full corner). Expanding morphs it with a spring into the flat
+ * full-width search field.
+ */
+final class SearchBarView extends MaterialCardView {
 
-  private static final int ANIMATION_DURATION = 200;
-  private static final float EXPAND_MARGIN_FRACTION_START = 0.8f;
+  /** Spring progress is tracked in 0..1000 so the default minimum visible change is fine. */
+  private static final float PROGRESS_SCALE = 1000f;
 
-  private final float margin;
+  private final float marginVertical;
+  private final float marginHorizontal;
   private final float animationEndHeight;
   private final float animationStartHeight;
+  private float collapsedRadius;
+
+  /** 1 = collapsed pill, 0 = expanded full-width field. Scaled by {@link #PROGRESS_SCALE}. */
+  private final FloatValueHolder collapseProgress = new FloatValueHolder(PROGRESS_SCALE);
+
+  private SpringAnimation collapseSpring;
+  @Nullable private Runnable pendingEndAction;
 
   private SearchBarListener listener;
   private EditText searchBox;
@@ -61,7 +74,9 @@ final class SearchBarView extends FrameLayout {
 
   public SearchBarView(@NonNull Context context, @Nullable AttributeSet attrs) {
     super(context, attrs);
-    margin = getContext().getResources().getDimension(R.dimen.search_bar_margin);
+    marginVertical = getContext().getResources().getDimension(R.dimen.search_bar_margin);
+    marginHorizontal =
+        getContext().getResources().getDimension(R.dimen.search_bar_margin_horizontal);
     animationEndHeight =
         getContext().getResources().getDimension(R.dimen.expanded_search_bar_height);
     animationStartHeight =
@@ -76,6 +91,19 @@ final class SearchBarView extends FrameLayout {
     searchBoxTextView = findViewById(R.id.search_box_start_search);
     searchBoxCollapsed = findViewById(R.id.search_box_collapsed);
     searchBoxExpanded = findViewById(R.id.search_box_expanded);
+    collapsedRadius = getRadius();
+
+    collapseSpring =
+        new SpringAnimation(collapseProgress)
+            .setSpring(LoxySpring.force(PROGRESS_SCALE, LoxySpring.STIFFNESS));
+    collapseSpring.addUpdateListener(
+        (animation, value, velocity) -> applyProgress(value / PROGRESS_SCALE));
+    collapseSpring.addEndListener(
+        (animation, canceled, value, velocity) -> {
+          if (!canceled) {
+            runPendingEndAction();
+          }
+        });
 
     setOnClickListener(v -> listener.onSearchBarClicked());
     findViewById(R.id.voice_search_button).setOnClickListener(v -> voiceSearchClicked());
@@ -116,36 +144,24 @@ final class SearchBarView extends FrameLayout {
       return;
     }
 
-    int duration = animate ? ANIMATION_DURATION : 0;
+    isExpanded = true;
     searchBoxExpanded.setVisibility(VISIBLE);
-    AnimUtils.crossFadeViews(searchBoxExpanded, searchBoxCollapsed, duration);
-    ValueAnimator animator = ValueAnimator.ofFloat(EXPAND_MARGIN_FRACTION_START, 0f);
-    animator.addUpdateListener(animation -> setMargins((Float) animation.getAnimatedValue()));
-    animator.setDuration(duration);
-    animator.addListener(
-        new AnimatorListenerAdapter() {
-          @Override
-          public void onAnimationStart(Animator animation) {
-            super.onAnimationStart(animation);
-            DialerUtils.showInputMethod(searchBox);
-            isExpanded = true;
+    LoxySpring.fadeIn(searchBoxExpanded, animate);
+    LoxySpring.fadeOut(searchBoxCollapsed, animate);
+    DialerUtils.showInputMethod(searchBox);
+    animateProgress(
+        0f,
+        animate,
+        () -> {
+          if (text.isPresent()) {
+            searchBox.setText(text.get());
           }
-
-          @Override
-          public void onAnimationEnd(Animator animation) {
-            super.onAnimationEnd(animation);
-            if (text.isPresent()) {
-              searchBox.setText(text.get());
-            }
-            // Don't request focus unless we're actually showing the search box, otherwise
-            // physical/bluetooth keyboards will type into this box when the dialpad is open.
-            if (requestFocus) {
-              searchBox.requestFocus();
-            }
-            setBackgroundResource(R.drawable.search_bar_background);
+          // Don't request focus unless we're actually showing the search box, otherwise
+          // physical/bluetooth keyboards will type into this box when the dialpad is open.
+          if (requestFocus) {
+            searchBox.requestFocus();
           }
         });
-    animator.start();
   }
 
   /** Collapse the search bar and clear it's text. */
@@ -154,46 +170,55 @@ final class SearchBarView extends FrameLayout {
       return;
     }
 
-    int duration = animate ? ANIMATION_DURATION : 0;
-    AnimUtils.crossFadeViews(searchBoxCollapsed, searchBoxExpanded, duration);
-    ValueAnimator animator = ValueAnimator.ofFloat(0f, EXPAND_MARGIN_FRACTION_START);
-    animator.addUpdateListener(animation -> setMargins((Float) animation.getAnimatedValue()));
-    animator.setDuration(duration);
-
-    animator.addListener(
-        new AnimatorListenerAdapter() {
-          @Override
-          public void onAnimationStart(Animator animation) {
-            super.onAnimationStart(animation);
-            DialerUtils.hideInputMethod(searchBox);
-            isExpanded = false;
-          }
-
-          @Override
-          public void onAnimationEnd(Animator animation) {
-            super.onAnimationEnd(animation);
-            searchBox.setText("");
-            searchBoxExpanded.setVisibility(INVISIBLE);
-            setBackgroundResource(R.drawable.search_bar_background_rounded_corners);
-          }
+    isExpanded = false;
+    LoxySpring.fadeIn(searchBoxCollapsed, animate);
+    LoxySpring.fadeOut(searchBoxExpanded, animate);
+    DialerUtils.hideInputMethod(searchBox);
+    animateProgress(
+        1f,
+        animate,
+        () -> {
+          searchBox.setText("");
+          searchBoxExpanded.setVisibility(INVISIBLE);
         });
-    animator.start();
+  }
+
+  private void animateProgress(float target, boolean animate, Runnable endAction) {
+    pendingEndAction = endAction;
+    if (!animate) {
+      collapseSpring.cancel();
+      collapseProgress.setValue(target * PROGRESS_SCALE);
+      applyProgress(target);
+      runPendingEndAction();
+      return;
+    }
+    collapseSpring.animateToFinalPosition(target * PROGRESS_SCALE);
+  }
+
+  private void runPendingEndAction() {
+    Runnable action = pendingEndAction;
+    pendingEndAction = null;
+    if (action != null) {
+      action.run();
+    }
   }
 
   /**
-   * Assigns margins to the search box as a fraction of its maximum margin size
-   *
-   * @param fraction How large the margins should be as a fraction of their full size
+   * Morphs between the collapsed pill (progress 1) and the expanded field (progress 0): margins,
+   * corner radius and height follow the spring.
    */
-  private void setMargins(float fraction) {
-    int margin = (int) (this.margin * fraction);
+  private void applyProgress(float progress) {
+    float fraction = Math.max(0f, Math.min(1f, progress));
     MarginLayoutParams params = (MarginLayoutParams) getLayoutParams();
-    params.topMargin = margin;
-    params.bottomMargin = margin;
-    params.leftMargin = margin;
-    params.rightMargin = margin;
+    params.topMargin = (int) (marginVertical * fraction);
+    params.bottomMargin = (int) (marginVertical * fraction);
+    params.leftMargin = (int) (marginHorizontal * fraction);
+    params.rightMargin = (int) (marginHorizontal * fraction);
+    setLayoutParams(params);
+    setRadius(collapsedRadius * fraction);
     searchBoxExpanded.getLayoutParams().height =
         (int) (animationEndHeight - (animationEndHeight - animationStartHeight) * fraction);
+    searchBoxExpanded.requestLayout();
   }
 
   /* package-private */ void setSearchBarListener(@NonNull SearchBarListener listener) {

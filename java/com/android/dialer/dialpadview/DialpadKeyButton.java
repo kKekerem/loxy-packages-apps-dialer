@@ -27,10 +27,14 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
-import android.widget.FrameLayout;
+import com.android.dialer.animation.LoxySpring;
+import com.google.android.material.card.MaterialCardView;
 
 /**
  * Custom class for dialpad buttons.
+ *
+ * <p>Loxy: each key is a Material 3 {@link MaterialCardView} (tonal container, full corner, M3
+ * ripple and state layer) and sinks with a spring while pressed.
  *
  * <p>When touch exploration mode is enabled for accessibility, this class implements the
  * lift-to-type interaction model:
@@ -44,7 +48,10 @@ import android.widget.FrameLayout;
  *     action
  *     <ul>
  */
-public class DialpadKeyButton extends FrameLayout {
+public class DialpadKeyButton extends MaterialCardView {
+
+  /** Scale a pressed key settles at. */
+  private static final float PRESSED_SCALE = 0.94f;
 
   /** Accessibility manager instance used to check touch exploration state. */
   private AccessibilityManager accessibilityManager;
@@ -88,7 +95,11 @@ public class DialpadKeyButton extends FrameLayout {
 
   @Override
   public void setPressed(boolean pressed) {
+    boolean changed = pressed != isPressed();
     super.setPressed(pressed);
+    if (changed && isAttachedToWindow()) {
+      LoxySpring.scaleTo(this, pressed ? PRESSED_SCALE : 1f);
+    }
     if (onPressedListener != null) {
       onPressedListener.onPressed(this, pressed);
     }

@@ -22,11 +22,10 @@
     <item name="actionBarStyle">@style/DialerActionBarBaseStyle</item>
     <item name="actionBarSize">@dimen/action_bar_height</item>
 
-    <!-- Pulled from Theme.AppCompat.Light.DarkActionbar-->
-    <item name="actionBarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
+    <!-- Loxy: Material 3 surface action bar instead of the blue Holo-era bar. -->
+    <item name="actionBarPopupTheme">@style/ThemeOverlay.Material3</item>
     <item name="actionBarWidgetTheme">@null</item>
     <item name="actionBarTheme">@style/DialerActionBarBaseTheme</item>
-    <item name="listChoiceBackgroundIndicator">@drawable/abc_list_selector_holo_dark</item>
   </style>
 
   <style name="Dialer.ThemeBase.NoActionBar">
@@ -38,42 +37,33 @@
 
   <!-- Activities and Applications should inherit from one of the themes above. -->
   <style name="Dialer.ThemeBase">
-    <!-- These values should be used to color all backgrounds. -->
-    <item name="android:colorBackground">@color/dialer_background_color</item>
-    <item name="android:colorBackgroundFloating">@android:color/white</item>
+    <!-- Loxy: every colour below is a Material 3 role of the system dynamic palette
+         (see theme/hidden loxy_colors.xml); no fixed Google greys/blues. -->
+    <item name="android:colorBackground">@color/loxy_background</item>
+    <item name="android:colorBackgroundFloating">@color/loxy_surface_container_high</item>
 
-    <!-- These values should be used to set text color. -->
     <item name="android:textColorPrimary">@color/dialer_primary_text_color</item>
     <item name="android:textColorSecondary">@color/dialer_secondary_text_color</item>
-    <item name="android:textColorPrimaryInverse">@color/google_grey_300</item>
-    <item name="android:textColorSecondaryInverse">@color/google_grey_400</item>
-    <item name="android:textColorHint">@color/google_grey_600</item>
+    <item name="android:textColorHint">@color/loxy_on_surface_variant</item>
 
-    <!-- These will be automatically used to color most Appcompat/Material widgets. -->
-    <item name="android:colorPrimary">@color/dialer_theme_color</item>
-    <item name="colorPrimary">@color/dialer_theme_color</item>
-    <item name="android:colorPrimaryDark">@color/dialer_theme_color_dark</item>
-    <item name="colorPrimaryDark">@color/dialer_theme_color_dark</item>
-    <item name="android:colorAccent">@color/dialer_secondary_color</item>
-    <item name="colorAccent">@color/dialer_secondary_color</item>
-
-    <!-- Used to automatically style check/selected checkbox, switches and radio buttons -->
-    <item name="colorControlActivated">?android:attr/colorPrimary</item>
+    <item name="android:colorPrimaryDark">@color/loxy_background</item>
+    <item name="colorPrimaryDark">@color/loxy_background</item>
 
     <!-- Dialer specific attributes. -->
-    <item name="colorIcon">@color/google_grey_700</item>
-    <item name="colorIconSecondary">@color/google_grey_400</item>
-    <item name="colorTextOnUnthemedDarkBackground">@android:color/white</item>
-    <item name="colorIconOnUnthemedDarkBackground">@android:color/white</item>
-    <item name="colorMobileTerminatingChatText">@color/google_grey_900</item>
-    <item name="colorMobileTerminatingChatBackground">@color/google_grey_100</item>
-    <item name="colorMobileOriginatingChatText">@color/google_blue_900</item>
-    <item name="colorMobileOriginatingChatBackground">@color/google_blue_100</item>
-    <item name="colorPrimary20pct">@color/dialer_theme_color_20pct</item>
+    <item name="colorIcon">@color/loxy_on_surface_variant</item>
+    <item name="colorIconSecondary">@color/loxy_outline</item>
+    <item name="colorTextOnUnthemedDarkBackground">@color/loxy_on_primary</item>
+    <item name="colorIconOnUnthemedDarkBackground">@color/loxy_on_primary</item>
+    <item name="colorMobileTerminatingChatText">@color/loxy_on_surface</item>
+    <item name="colorMobileTerminatingChatBackground">@color/loxy_surface_container_high</item>
+    <item name="colorMobileOriginatingChatText">@color/loxy_on_primary_container</item>
+    <item name="colorMobileOriginatingChatBackground">@color/loxy_primary_container</item>
+    <item name="colorPrimary20pct">?attr/colorControlHighlight</item>
   </style>
 
   <!-- TODO(a bug): investigate making this style's parent Dialer.ThemeBase.NoActionBar -->
-  <style name="Theme.AppCompat.Translucent" parent="Theme.AppCompat.NoActionBar">
+  <style name="Theme.AppCompat.Translucent"
+      parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar">
     <item name="android:windowNoTitle">true</item>
     <item name="android:windowBackground">@android:color/transparent</item>
     <item name="android:colorBackgroundCacheHint">@null</item>
@@ -84,13 +74,12 @@
   <!-- Deprecated: Use Toolbar instead of ActionBar. -->
   <!-- Used to style all Dialer's action bars. Every actionbar is awarded this for free if the parent
      activity's theme extends from Dialer.ThemeBase.ActionBar or doesn't specify a theme. -->
-  <style name="DialerActionBarBaseStyle"
-      parent="@style/Widget.AppCompat.Light.ActionBar.Solid.Inverse">
-    <item name="android:background">?android:attr/colorPrimary</item>
-    <item name="background">?android:attr/colorPrimary</item>
+  <style name="DialerActionBarBaseStyle" parent="@style/Widget.Material3.ActionBar.Solid">
+    <item name="android:background">?android:attr/colorBackground</item>
+    <item name="background">?android:attr/colorBackground</item>
+    <item name="elevation">0dp</item>
   </style>
-  <style name="DialerActionBarBaseTheme"
-      parent="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
-    <item name="colorControlNormal">@android:color/white</item>
+  <style name="DialerActionBarBaseTheme" parent="@style/ThemeOverlay.Material3.ActionBar">
+    <item name="colorControlNormal">?attr/colorOnSurface</item>
   </style>
 </resources>

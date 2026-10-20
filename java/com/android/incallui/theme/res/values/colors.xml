@@ -53,11 +53,9 @@
     <item>#841F10</item>
   </array>
 
-  <color name="incall_background_gradient_top">#E91141BB</color>
-  <color name="incall_background_gradient_middle">#E91141BB</color>
-  <color name="incall_background_gradient_bottom">#CC229FEB</color>
-
-  <color name="incall_background_multiwindow">#E91141BB</color>
+  <!-- Loxy: incall_background_gradient_top/middle/bottom and incall_background_multiwindow are
+       colour state lists in theme/res/color: Material 3 surface roles of the system dynamic
+       palette, slightly translucent over the wallpaper. -->
 
   <color name="incall_background_gradient_spam_top">#E5A30B0B</color>
   <color name="incall_background_gradient_spam_middle">#D6C01111</color>

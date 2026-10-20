@@ -34,5 +34,7 @@
     <attr format="color" name="dialpad_text_color_secondary"/>
     <attr format="color" name="dialpad_background"/>
     <attr format="dimension" name="dialpad_elevation"/>
+    <!-- Loxy: container colour of the Material 3 dialpad keys. -->
+    <attr format="color" name="loxy_dialpad_key_color"/>
   </declare-styleable>
 </resources>

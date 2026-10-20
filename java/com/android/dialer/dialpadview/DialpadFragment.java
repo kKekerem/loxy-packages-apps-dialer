@@ -44,10 +44,10 @@ import android.provider.Contacts.People;
 import android.provider.Contacts.Phones;
 import android.provider.Contacts.PhonesColumns;
 import android.provider.Settings;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.annotation.VisibleForTesting;
-import android.support.design.widget.FloatingActionButton;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
 import android.telephony.PhoneNumberFormattingTextWatcher;
@@ -451,6 +451,13 @@ public class DialpadFragment extends Fragment
     dialpadChooser.setOnItemClickListener(this);
 
     floatingActionButton = fragmentView.findViewById(R.id.dialpad_floating_action_button);
+    // Loxy: Material 3 custom-colour harmonisation keeps the call green in tune with the
+    // dynamic (wallpaper / Loxy accent) primary colour.
+    floatingActionButton.setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            com.google.android.material.color.MaterialColors.harmonizeWithPrimary(
+                floatingActionButton.getContext(),
+                floatingActionButton.getContext().getColor(R.color.dialer_call_green))));
     floatingActionButton.setOnClickListener(this);
     floatingActionButtonController =
         new FloatingActionButtonController(getActivity(), floatingActionButton);

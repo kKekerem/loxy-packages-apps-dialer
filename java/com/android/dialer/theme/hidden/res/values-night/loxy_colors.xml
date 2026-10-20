@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Loxy OS
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License
+  -->
+<!-- Loxy: dark Material 3 colour roles from the system dynamic palette. One UI dark pages are
+     near-black, so the page background uses surface-container-lowest. -->
+<resources>
+  <color name="loxy_primary">@android:color/system_primary_dark</color>
+  <color name="loxy_on_primary">@android:color/system_on_primary_dark</color>
+  <color name="loxy_primary_container">@android:color/system_primary_container_dark</color>
+  <color name="loxy_on_primary_container">@android:color/system_on_primary_container_dark</color>
+  <color name="loxy_secondary_container">@android:color/system_secondary_container_dark</color>
+  <color name="loxy_on_secondary_container">@android:color/system_on_secondary_container_dark</color>
+  <color name="loxy_tertiary">@android:color/system_tertiary_dark</color>
+  <color name="loxy_error">@android:color/system_error_dark</color>
+  <color name="loxy_on_error">@android:color/system_on_error_dark</color>
+  <color name="loxy_surface">@android:color/system_surface_dark</color>
+  <color name="loxy_background">@android:color/system_surface_container_lowest_dark</color>
+  <color name="loxy_surface_container_lowest">@android:color/system_surface_container_lowest_dark</color>
+  <color name="loxy_surface_container_low">@android:color/system_surface_container_low_dark</color>
+  <color name="loxy_surface_container">@android:color/system_surface_container_dark</color>
+  <color name="loxy_surface_container_high">@android:color/system_surface_container_high_dark</color>
+  <color name="loxy_surface_container_highest">@android:color/system_surface_container_highest_dark</color>
+  <color name="loxy_on_surface">@android:color/system_on_surface_dark</color>
+  <color name="loxy_on_surface_variant">@android:color/system_on_surface_variant_dark</color>
+  <color name="loxy_outline">@android:color/system_outline_dark</color>
+  <color name="loxy_outline_variant">@android:color/system_outline_variant_dark</color>
+  <color name="loxy_card">@android:color/system_surface_container_dark</color>
+  <bool name="loxy_light_system_bars">false</bool>
+</resources>

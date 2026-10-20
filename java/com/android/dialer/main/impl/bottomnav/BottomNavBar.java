@@ -17,22 +17,29 @@
 package com.android.dialer.main.impl.bottomnav;
 
 import android.content.Context;
-import android.support.annotation.IntDef;
-import android.support.annotation.Nullable;
 import android.util.AttributeSet;
-import android.view.View;
-import android.widget.LinearLayout;
+import android.view.MenuItem;
+import androidx.annotation.IdRes;
+import androidx.annotation.IntDef;
+import androidx.annotation.Nullable;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.LogUtil;
 import com.android.dialer.logging.DialerImpression;
 import com.android.dialer.logging.Logger;
+import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Dialer Bottom Nav Bar for {@link MainActivity}. */
-public final class BottomNavBar extends LinearLayout {
+/**
+ * Dialer Bottom Nav Bar for {@link MainActivity}.
+ *
+ * <p>Loxy: this is the Material 3 navigation bar ({@link BottomNavigationView}); unread counts
+ * use Material {@link BadgeDrawable} badges. The public API is unchanged.
+ */
+public final class BottomNavBar extends BottomNavigationView {
 
   /** Index for each tab in the bottom nav. */
   @Retention(RetentionPolicy.SOURCE)
@@ -51,11 +58,9 @@ public final class BottomNavBar extends LinearLayout {
 
   private final List<OnBottomNavTabSelectedListener> listeners = new ArrayList<>();
 
-  private BottomNavItem speedDial;
-  private BottomNavItem callLog;
-  private BottomNavItem contacts;
-  private BottomNavItem voicemail;
   private @TabIndex int selectedTab;
+  /** True while the selection is changed from code, so it is not logged as a user tap. */
+  private boolean selectingFromCode;
 
   public BottomNavBar(Context context, @Nullable AttributeSet attrs) {
     super(context, attrs);
@@ -64,55 +69,41 @@ public final class BottomNavBar extends LinearLayout {
   @Override
   protected void onFinishInflate() {
     super.onFinishInflate();
-    speedDial = findViewById(R.id.speed_dial_tab);
-    callLog = findViewById(R.id.call_log_tab);
-    contacts = findViewById(R.id.contacts_tab);
-    voicemail = findViewById(R.id.voicemail_tab);
-
-    speedDial.setup(R.string.tab_title_speed_dial, R.drawable.quantum_ic_star_vd_theme_24);
-    callLog.setup(R.string.tab_title_call_history, R.drawable.quantum_ic_access_time_vd_theme_24);
-    contacts.setup(R.string.tab_title_contacts, R.drawable.quantum_ic_people_vd_theme_24);
-    voicemail.setup(R.string.tab_title_voicemail, R.drawable.quantum_ic_voicemail_vd_theme_24);
-
-    speedDial.setOnClickListener(
-        v -> {
-          if (selectedTab != TabIndex.SPEED_DIAL) {
-            Logger.get(getContext())
-                .logImpression(DialerImpression.Type.MAIN_SWITCH_TAB_TO_FAVORITE);
+    setOnItemSelectedListener(
+        item -> {
+          @TabIndex int tab = tabForItem(item);
+          if (!selectingFromCode) {
+            logTabSwitch(tab);
+            selectedTab = tab;
+            updateListeners(selectedTab);
           }
-          selectTab(TabIndex.SPEED_DIAL);
+          return true;
         });
-    callLog.setOnClickListener(
-        v -> {
-          if (selectedTab != TabIndex.CALL_LOG) {
-            Logger.get(getContext())
-                .logImpression(DialerImpression.Type.MAIN_SWITCH_TAB_TO_CALL_LOG);
-          }
-          selectTab(TabIndex.CALL_LOG);
-        });
-    contacts.setOnClickListener(
-        v -> {
-          if (selectedTab != TabIndex.CONTACTS) {
-            Logger.get(getContext())
-                .logImpression(DialerImpression.Type.MAIN_SWITCH_TAB_TO_CONTACTS);
-          }
-          selectTab(TabIndex.CONTACTS);
-        });
-    voicemail.setOnClickListener(
-        v -> {
-          if (selectedTab != TabIndex.VOICEMAIL) {
-            Logger.get(getContext())
-                .logImpression(DialerImpression.Type.MAIN_SWITCH_TAB_TO_VOICEMAIL);
-          }
-          selectTab(TabIndex.VOICEMAIL);
-        });
+    setOnItemReselectedListener(item -> updateListeners(tabForItem(item)));
   }
 
-  private void setSelected(View view) {
-    speedDial.setSelected(view == speedDial);
-    callLog.setSelected(view == callLog);
-    contacts.setSelected(view == contacts);
-    voicemail.setSelected(view == voicemail);
+  private void logTabSwitch(@TabIndex int tab) {
+    if (tab == selectedTab) {
+      return;
+    }
+    DialerImpression.Type type;
+    switch (tab) {
+      case TabIndex.SPEED_DIAL:
+        type = DialerImpression.Type.MAIN_SWITCH_TAB_TO_FAVORITE;
+        break;
+      case TabIndex.CALL_LOG:
+        type = DialerImpression.Type.MAIN_SWITCH_TAB_TO_CALL_LOG;
+        break;
+      case TabIndex.CONTACTS:
+        type = DialerImpression.Type.MAIN_SWITCH_TAB_TO_CONTACTS;
+        break;
+      case TabIndex.VOICEMAIL:
+        type = DialerImpression.Type.MAIN_SWITCH_TAB_TO_VOICEMAIL;
+        break;
+      default:
+        return;
+    }
+    Logger.get(getContext()).logImpression(type);
   }
 
   /**
@@ -121,22 +112,14 @@ public final class BottomNavBar extends LinearLayout {
    * @param tab {@link TabIndex}
    */
   public void selectTab(@TabIndex int tab) {
-    if (tab == TabIndex.SPEED_DIAL) {
-      selectedTab = TabIndex.SPEED_DIAL;
-      setSelected(speedDial);
-    } else if (tab == TabIndex.CALL_LOG) {
-      selectedTab = TabIndex.CALL_LOG;
-      setSelected(callLog);
-    } else if (tab == TabIndex.CONTACTS) {
-      selectedTab = TabIndex.CONTACTS;
-      setSelected(contacts);
-    } else if (tab == TabIndex.VOICEMAIL) {
-      selectedTab = TabIndex.VOICEMAIL;
-      setSelected(voicemail);
-    } else {
-      throw new IllegalStateException("Invalid tab: " + tab);
+    @IdRes int itemId = itemIdForTab(tab);
+    selectedTab = tab;
+    selectingFromCode = true;
+    try {
+      setSelectedItemId(itemId);
+    } finally {
+      selectingFromCode = false;
     }
-
     updateListeners(selectedTab);
   }
 
@@ -150,30 +133,25 @@ public final class BottomNavBar extends LinearLayout {
    */
   public void showVoicemail(boolean showTab) {
     LogUtil.i("OldMainActivityPeer.showVoicemail", "showing Tab:%b", showTab);
-    int voicemailpreviousVisibility = voicemail.getVisibility();
-    voicemail.setVisibility(showTab ? View.VISIBLE : View.GONE);
-    int voicemailcurrentVisibility = voicemail.getVisibility();
+    MenuItem voicemail = getMenu().findItem(R.id.voicemail_tab);
+    boolean wasVisible = voicemail.isVisible();
+    voicemail.setVisible(showTab);
 
-    if (voicemailpreviousVisibility != voicemailcurrentVisibility
-        && voicemailpreviousVisibility == View.VISIBLE
-        && getSelectedTab() == TabIndex.VOICEMAIL) {
+    if (wasVisible && !showTab && getSelectedTab() == TabIndex.VOICEMAIL) {
       LogUtil.i("OldMainActivityPeer.showVoicemail", "hid VM tab and moved to speed dial tab");
       selectTab(TabIndex.SPEED_DIAL);
     }
   }
 
   public void setNotificationCount(@TabIndex int tab, int count) {
-    if (tab == TabIndex.SPEED_DIAL) {
-      speedDial.setNotificationCount(count);
-    } else if (tab == TabIndex.CALL_LOG) {
-      callLog.setNotificationCount(count);
-    } else if (tab == TabIndex.CONTACTS) {
-      contacts.setNotificationCount(count);
-    } else if (tab == TabIndex.VOICEMAIL) {
-      voicemail.setNotificationCount(count);
-    } else {
-      throw new IllegalStateException("Invalid tab: " + tab);
+    @IdRes int itemId = itemIdForTab(tab);
+    if (count <= 0) {
+      removeBadge(itemId);
+      return;
     }
+    BadgeDrawable badge = getOrCreateBadge(itemId);
+    badge.setNumber(count);
+    badge.setVisible(true);
   }
 
   public void addOnTabSelectedListener(OnBottomNavTabSelectedListener listener) {
@@ -204,6 +182,37 @@ public final class BottomNavBar extends LinearLayout {
   @TabIndex
   public int getSelectedTab() {
     return selectedTab;
+  }
+
+  @IdRes
+  private static int itemIdForTab(@TabIndex int tab) {
+    switch (tab) {
+      case TabIndex.SPEED_DIAL:
+        return R.id.speed_dial_tab;
+      case TabIndex.CALL_LOG:
+        return R.id.call_log_tab;
+      case TabIndex.CONTACTS:
+        return R.id.contacts_tab;
+      case TabIndex.VOICEMAIL:
+        return R.id.voicemail_tab;
+      default:
+        throw new IllegalStateException("Invalid tab: " + tab);
+    }
+  }
+
+  @TabIndex
+  private static int tabForItem(MenuItem item) {
+    int id = item.getItemId();
+    if (id == R.id.speed_dial_tab) {
+      return TabIndex.SPEED_DIAL;
+    } else if (id == R.id.call_log_tab) {
+      return TabIndex.CALL_LOG;
+    } else if (id == R.id.contacts_tab) {
+      return TabIndex.CONTACTS;
+    } else if (id == R.id.voicemail_tab) {
+      return TabIndex.VOICEMAIL;
+    }
+    throw new IllegalStateException("Invalid tab item: " + item);
   }
 
   /** Listener for bottom nav tab's on click events. */

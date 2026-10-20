@@ -26,7 +26,7 @@
       android:id="@+id/toolbar"
       layout="@layout/toolbar_layout"/>
 
-  <android.support.design.widget.CoordinatorLayout
+  <androidx.coordinatorlayout.widget.CoordinatorLayout
       xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:app="http://schemas.android.com/apk/res-auto"
       android:id="@+id/coordinator_layout"
@@ -51,22 +51,23 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:scaleType="fitXY"
-        android:src="@drawable/search_shadow"
         android:visibility="gone"/>
 
+    <!-- Loxy: Material 3 FAB (primary container role, theme shape). -->
     <com.android.dialer.widget.DialerFloatingActionButton
         android:id="@+id/fab"
+        style="?attr/floatingActionButtonPrimaryStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:layout_gravity="end|bottom"
         android:src="@drawable/quantum_ic_dialpad_white_24"
         android:contentDescription="@string/dialpad_button_content_description"
-        app:backgroundTint="?android:attr/colorAccent"/>
+        app:tint="?attr/colorOnPrimaryContainer"/>
 
     <include android:id="@+id/promotion_bottom_sheet"
         layout="@layout/promotion_bottom_sheet"/>
-  </android.support.design.widget.CoordinatorLayout>
+  </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
   <!-- BottomNavBar -->
   <include

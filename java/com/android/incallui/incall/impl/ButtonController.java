@@ -17,10 +17,10 @@
 package com.android.incallui.incall.impl;
 
 import android.graphics.drawable.AnimationDrawable;
-import android.support.annotation.CallSuper;
-import android.support.annotation.DrawableRes;
-import android.support.annotation.NonNull;
-import android.support.annotation.StringRes;
+import androidx.annotation.CallSuper;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import android.telecom.CallAudioState;
 import android.text.TextUtils;
 import android.view.View;

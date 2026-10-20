@@ -20,10 +20,10 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.annotation.VisibleForTesting;
-import android.support.v4.app.Fragment;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.fragment.app.Fragment;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -174,7 +174,8 @@ public class MultimediaFragment extends Fragment implements AvatarPresenter {
     }
     ImageView mainImage = view.findViewById(R.id.answer_message_image);
     if (mainImage != null) {
-      Glide.with(this)
+      // Glide 4.5 only knows support-library fragments; bind to the image view instead.
+      Glide.with(mainImage)
           .load(getImageUri())
           .transition(DrawableTransitionOptions.withCrossFade())
           .listener(

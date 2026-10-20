@@ -15,47 +15,80 @@
   ~ limitations under the License
   -->
 <resources>
-  <!-- Update to Theme.AppCompat.Light.NoActionBar once we no longer depend on ActionBars. -->
-  <style name="Dialer" parent="Theme.AppCompat.Light">
-    <!-- Used to automatically style all buttons in Dialer -->
-    <item name="android:textAppearanceButton">@style/DialerButtonTextStyle</item>
-    <item name="android:colorButtonNormal">?android:attr/colorPrimary</item>
+  <!-- Loxy: the Dialer is built on the Material 3 (Expressive) theme from Material Components
+       with system dynamic colours. Only the theme flavour (shape scale, type weight, page and
+       card colours) follows One UI. -->
+  <style name="Dialer" parent="Theme.Material3Expressive.DynamicColors.DayNight">
+    <item name="android:colorBackground">@color/loxy_background</item>
+    <item name="android:windowBackground">@color/loxy_background</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">@bool/loxy_light_system_bars</item>
+    <item name="android:windowLightNavigationBar">@bool/loxy_light_system_bars</item>
+
+    <!-- Older Dialer code reads the accent; keep it on the primary role. -->
+    <item name="colorAccent">?attr/colorPrimary</item>
+    <item name="android:colorAccent">?attr/colorPrimary</item>
 
     <!-- Used to style link text -->
-    <item name="android:textColorLink">@color/dialer_theme_color</item>
+    <item name="android:textColorLink">?attr/colorPrimary</item>
+
+    <!-- One UI shape scale on top of the Material 3 corner tokens. -->
+    <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Loxy.Corner.Small</item>
+    <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Loxy.Corner.Medium</item>
+    <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Loxy.Corner.Large</item>
+    <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Loxy.Corner.ExtraLarge</item>
+
+    <!-- One UI type weight: bold page titles, medium list headlines. -->
+    <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Loxy.HeadlineLarge</item>
+    <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Loxy.HeadlineMedium</item>
+    <item name="textAppearanceTitleLarge">@style/TextAppearance.Loxy.TitleLarge</item>
+    <item name="textAppearanceTitleMedium">@style/TextAppearance.Loxy.TitleMedium</item>
 
     <!-- Used to automatically style AlertDialogs -->
     <item name="alertDialogTheme">@style/AlertDialogTheme</item>
     <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
   </style>
 
-  <style name="Dialer.Dark" parent="Theme.AppCompat">
-    <!-- Used to automatically style all buttons in Dialer -->
-    <item name="android:textAppearanceButton">@style/DialerButtonTextStyle</item>
-    <item name="android:colorButtonNormal">?android:attr/colorPrimary</item>
+  <!-- The dark variant is no longer forced: it follows the same day/night theme. -->
+  <style name="Dialer.Dark" parent="Dialer"/>
 
-    <!-- Used to style link text -->
-    <item name="android:textColorLink">@color/dialer_theme_color</item>
-
-    <!-- Used to automatically style AlertDialogs -->
-    <item name="alertDialogTheme">@style/AlertDialogTheme</item>
-    <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
+  <style name="ShapeAppearance.Loxy.Corner.Small" parent="ShapeAppearance.Material3.Corner.Small">
+    <item name="cornerSize">10dp</item>
+  </style>
+  <style name="ShapeAppearance.Loxy.Corner.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+    <item name="cornerSize">18dp</item>
+  </style>
+  <style name="ShapeAppearance.Loxy.Corner.Large" parent="ShapeAppearance.Material3.Corner.Large">
+    <item name="cornerSize">26dp</item>
+  </style>
+  <style name="ShapeAppearance.Loxy.Corner.ExtraLarge"
+      parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+    <item name="cornerSize">32dp</item>
   </style>
 
-  <!-- Used to style all Dialer's button's text. Every button is awarded this for free if the parent
-     activity's theme extends from Dialer.ThemeBase(.NoActionBar) or doesn't specify a theme. -->
-  <style name="DialerButtonTextStyle" parent="@android:style/TextAppearance.Material.Widget.Button">
-    <item name="android:textColor">?android:attr/textColorPrimaryInverse</item>
+  <style name="TextAppearance.Loxy.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+    <item name="android:textFontWeight">700</item>
+    <item name="android:fontFamily">sans-serif</item>
+  </style>
+  <style name="TextAppearance.Loxy.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <item name="android:textFontWeight">700</item>
+    <item name="android:fontFamily">sans-serif</item>
+  </style>
+  <style name="TextAppearance.Loxy.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+    <item name="android:textFontWeight">600</item>
+    <item name="android:fontFamily">sans-serif</item>
+  </style>
+  <style name="TextAppearance.Loxy.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+    <item name="android:textFontWeight">500</item>
+    <item name="android:fontFamily">sans-serif</item>
   </style>
 
-  <!-- Used to style all Dialer's AlertDialogs. Every button is awarded this for free if the parent
-     activity's theme extends from Dialer.ThemeBase(.NoActionBar) or doesn't specify a theme. -->
-  <style name="AlertDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
-    <item name="android:textColorPrimary">@color/dialer_primary_text_color</item>
-    <!-- TODO(a bug): figure out why ?android:attr/colorPrimary doesn't work here -->
-    <item name="android:colorAccent">@color/dialer_theme_color</item>
-    <item name="colorAccent">@color/dialer_theme_color</item>
-    <item name="android:textColorPrimary">@color/dialer_primary_text_color</item>
-    <item name="android:textColorSecondary">@color/dialer_secondary_text_color</item>
+  <!-- Kept for layouts that still reference it; Material 3 buttons style their own text. -->
+  <style name="DialerButtonTextStyle" parent="TextAppearance.Material3.LabelLarge"/>
+
+  <!-- Used to style all Dialer's AlertDialogs (Material 3 dialog, One UI corner radius). -->
+  <style name="AlertDialogTheme" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
+    <item name="dialogCornerRadius">32dp</item>
   </style>
 </resources>

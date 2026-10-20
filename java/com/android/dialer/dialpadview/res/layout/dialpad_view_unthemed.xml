@@ -58,7 +58,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#e3e3e3"/>
+        android:background="?attr/colorOutlineVariant"/>
 
   </LinearLayout>
 
@@ -138,18 +138,13 @@
         android:layout_height="match_parent"
         android:paddingLeft="@dimen/dialpad_digits_padding"
         android:paddingRight="@dimen/dialpad_digits_padding"
-        android:background="@drawable/btn_dialpad_key"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/description_delete_button"
         android:src="@drawable/quantum_ic_backspace_white_24"
         android:state_enabled="false"
-        android:tint="?colorIcon"
+        android:tint="?attr/colorOnSurfaceVariant"
         android:tintMode="src_in"/>
   </LinearLayout>
-
-  <View
-      android:layout_width="match_parent"
-      android:layout_height="1dp"
-      android:background="#e3e3e3"/>
 
   <Space
       android:layout_width="match_parent"

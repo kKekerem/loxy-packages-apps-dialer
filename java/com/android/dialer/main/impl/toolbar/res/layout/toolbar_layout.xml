@@ -13,12 +13,14 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
+<!-- Loxy: Material 3 top bar. The search container is a MaterialCardView styled as the M3
+     search bar; all colours are theme roles. -->
 <com.android.dialer.main.impl.toolbar.MainToolbar
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="@dimen/expanded_search_bar_height"
-    android:background="?android:attr/colorPrimary"
+    android:background="?android:attr/colorBackground"
     app:contentInsetEnd="0dp"
     app:contentInsetStart="0dp">
   <FrameLayout
@@ -26,65 +28,71 @@
       android:layout_height="match_parent">
     <com.android.dialer.main.impl.toolbar.SearchBarView
         android:id="@+id/search_view_container"
+        style="@style/Widget.Loxy.Dialer.SearchBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/search_bar_margin"
-        android:background="@drawable/search_bar_background_rounded_corners"
-        android:elevation="4dp"
+        android:layout_marginStart="@dimen/search_bar_margin_horizontal"
+        android:layout_marginEnd="@dimen/search_bar_margin_horizontal"
+        android:layout_marginTop="@dimen/search_bar_margin"
+        android:layout_marginBottom="@dimen/search_bar_margin"
         android:minHeight="@dimen/collapsed_search_bar_height">
 
       <RelativeLayout
           android:id="@+id/search_box_collapsed"
           android:layout_width="match_parent"
-          android:layout_height="wrap_content"
+          android:layout_height="@dimen/collapsed_search_bar_height"
           android:layout_gravity="center_vertical"
-          android:background="?android:attr/selectableItemBackground"
           android:gravity="center_vertical">
 
         <ImageView
             android:id="@+id/search_magnifying_glass"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:layout_centerVertical="true"
             android:importantForAccessibility="no"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_search_vd_theme_24"
-            android:tint="?colorIcon"/>
+            android:tint="?attr/colorOnSurface"/>
 
         <TextView
             android:id="@+id/search_box_start_search"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:layout_centerVertical="true"
             android:layout_toEndOf="@+id/search_magnifying_glass"
             android:layout_toStartOf="@+id/voice_search_button"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/dialer_hint_find_contact"
-            android:textSize="16dp"
-            style="@style/Dialer.TextAppearance.Secondary"/>
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"/>
 
         <ImageView
             android:id="@+id/voice_search_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_centerVertical="true"
             android:layout_toStartOf="@+id/main_options_menu_button"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/description_start_voice_search"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_mic_vd_theme_24"
-            android:tint="?colorIcon"/>
+            android:tint="?attr/colorOnSurfaceVariant"/>
 
         <ImageButton
             android:id="@+id/main_options_menu_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
             android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_menu_overflow_description"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_more_vert_vd_theme_24"
-            android:tint="?colorIcon"/>
+            android:tint="?attr/colorOnSurfaceVariant"/>
       </RelativeLayout>
 
       <include layout="@layout/expanded_search_bar"/>
@@ -109,7 +117,7 @@
           android:id="@+id/remove_view_content"
           android:layout_width="match_parent"
           android:layout_height="match_parent"
-          android:background="?android:attr/colorPrimary"
+          android:background="?attr/colorErrorContainer"
           android:gravity="center"
           android:orientation="horizontal"
           android:visibility="gone">
@@ -121,15 +129,15 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp"
             android:src="@drawable/quantum_ic_close_vd_theme_24"
-            android:tint="?colorIconOnUnthemedDarkBackground"/>
+            android:tint="?attr/colorOnErrorContainer"/>
 
         <TextView
             android:id="@+id/remove_view_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/main_remove_contact"
-            android:textColor="?colorTextOnUnthemedDarkBackground"
-            android:textSize="16sp"/>
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnErrorContainer"/>
       </LinearLayout>
     </com.android.dialer.app.list.RemoveView>
   </FrameLayout>

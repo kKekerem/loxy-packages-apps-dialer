@@ -18,47 +18,36 @@
   <!--
    - These are official UX approved text styles and all TextViews should inherit from one of these.
    - If you think you don't see the style you need, double check with your UX designer.
+   -
+   - Loxy: each style is now a Material 3 type-scale role with Material 3 colour roles.
    -->
-  <style name="Dialer.TextAppearance.Header1" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">18sp</item>
-    <item name="android:fontFamily">sans-serif-regular</item>
+  <style name="Dialer.TextAppearance.Header1" parent="TextAppearance.Material3.TitleLarge">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
-  <style name="Dialer.TextAppearance.Header2" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">16sp</item>
-    <item name="android:fontFamily">sans-serif-medium</item>
+  <style name="Dialer.TextAppearance.Header2" parent="TextAppearance.Material3.TitleMedium">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
-  <style name="Dialer.TextAppearance.SubHeader" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">16sp</item>
-    <item name="android:fontFamily">sans-serif-medium</item>
+  <style name="Dialer.TextAppearance.SubHeader" parent="TextAppearance.Material3.TitleMedium">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
-  <style name="Dialer.TextAppearance.Primary" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorPrimary</item>
-    <item name="android:textSize">16sp</item>
-    <item name="android:fontFamily">sans-serif-regular</item>
+  <style name="Dialer.TextAppearance.Primary" parent="TextAppearance.Material3.BodyLarge">
+    <item name="android:textColor">?attr/colorOnSurface</item>
   </style>
 
-  <style name="Dialer.TextAppearance.Secondary" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorSecondary</item>
-    <item name="android:textSize">14sp</item>
-    <item name="android:fontFamily">sans-serif-regular</item>
+  <style name="Dialer.TextAppearance.Secondary" parent="TextAppearance.Material3.BodyMedium">
+    <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
   </style>
 
-  <style name="Dialer.TextAppearance.Secondary2" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorSecondary</item>
-    <item name="android:textSize">12sp</item>
-    <item name="android:fontFamily">sans-serif-regular</item>
+  <style name="Dialer.TextAppearance.Secondary2" parent="TextAppearance.Material3.BodySmall">
+    <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
   </style>
 
-  <style name="Dialer.TextAppearance.OVERLINE" parent="TextAppearance.AppCompat">
-    <item name="android:textColor">?android:attr/textColorSecondary</item>
-    <item name="android:textSize">14sp</item>
-    <item name="android:fontFamily">sans-serif-medium</item>
+  <!-- List section headers (day groups, letters): M3 title-small on the variant colour. -->
+  <style name="Dialer.TextAppearance.OVERLINE" parent="TextAppearance.Material3.TitleSmall">
+    <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
   </style>
 
   <style name="Dialer.TextAppearance.Header1.Ellipsize">

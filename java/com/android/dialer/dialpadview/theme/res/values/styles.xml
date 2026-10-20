@@ -32,10 +32,12 @@
     <item name="dialpad_elevation">0dp</item>
   </style>
 
+  <!-- Loxy: Material 3 colour roles; keys are tonal containers on the low container sheet. -->
   <style name="Dialpad.Themed">
-    <item name="dialpad_text_color">?android:attr/textColorSecondary</item>
-    <item name="dialpad_text_color_primary">?android:attr/colorPrimary</item>
-    <item name="dialpad_text_color_secondary">?android:attr/textColorSecondary</item>
-    <item name="dialpad_background">?android:attr/colorBackgroundFloating</item>
+    <item name="dialpad_text_color">?attr/colorOnSurface</item>
+    <item name="dialpad_text_color_primary">?attr/colorOnSurface</item>
+    <item name="dialpad_text_color_secondary">?attr/colorOnSurfaceVariant</item>
+    <item name="dialpad_background">?attr/colorSurfaceContainerLow</item>
+    <item name="loxy_dialpad_key_color">?attr/colorSurfaceContainerHighest</item>
   </style>
 </resources>

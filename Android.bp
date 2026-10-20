@@ -294,15 +294,29 @@ android_app {
     // LOCAL_STATIC_JAVA_LIBRARIES + LOCAL_STATIC_ANDROID_LIBRARIES
     static_libs: [
         "android-common",
-        "android-support-core-ui",
-        "android-support-design",
-        "android-support-transition",
-        "android-support-v13",
+        // Loxy: AndroidX + Material Components (Material 3) instead of the
+        // frozen support library 28.
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.cardview_cardview",
+        "androidx.collection_collection",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "androidx.core_core",
+        "androidx.dynamicanimation_dynamicanimation",
+        "androidx.fragment_fragment",
+        "androidx.interpolator_interpolator",
+        "androidx.legacy_legacy-support-core-ui",
+        "androidx.legacy_legacy-support-v13",
+        "androidx.loader_loader",
+        "androidx.localbroadcastmanager_localbroadcastmanager",
+        "androidx.recyclerview_recyclerview",
+        "androidx.transition_transition",
+        "androidx.viewpager_viewpager",
+        "com.google.android.material_material",
+        // Glide 4.5 (dialer-glide-target-deps) is still built against the
+        // support library and checks android.support.v4 Fragment classes at
+        // runtime, so keep those classes in the APK for it.
         "android-support-v4",
-        "android-support-v7-appcompat",
-        "android-support-v7-cardview",
-        "android-support-v7-recyclerview",
-        "android-support-dynamic-animation",
         "com.android.vcard",
         "dialer-common-m2-target-deps",
         "dialer-glide-target-deps",

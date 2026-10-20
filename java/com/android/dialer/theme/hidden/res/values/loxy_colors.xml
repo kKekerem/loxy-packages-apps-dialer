@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 Loxy OS
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License
+  -->
+<!-- Loxy: Material 3 colour roles taken from the system dynamic palette (Monet, which also
+     carries the Loxy accent). Light values here, dark values in values-night. Legacy Dialer
+     colour resources point at these so every screen follows the system theme. -->
+<resources>
+  <color name="loxy_primary">@android:color/system_primary_light</color>
+  <color name="loxy_on_primary">@android:color/system_on_primary_light</color>
+  <color name="loxy_primary_container">@android:color/system_primary_container_light</color>
+  <color name="loxy_on_primary_container">@android:color/system_on_primary_container_light</color>
+  <color name="loxy_secondary_container">@android:color/system_secondary_container_light</color>
+  <color name="loxy_on_secondary_container">@android:color/system_on_secondary_container_light</color>
+  <color name="loxy_tertiary">@android:color/system_tertiary_light</color>
+  <color name="loxy_error">@android:color/system_error_light</color>
+  <color name="loxy_on_error">@android:color/system_on_error_light</color>
+  <color name="loxy_surface">@android:color/system_surface_light</color>
+  <!-- One UI "viewing" background: the page behind lists and cards. -->
+  <color name="loxy_background">@android:color/system_surface_container_low_light</color>
+  <color name="loxy_surface_container_lowest">@android:color/system_surface_container_lowest_light</color>
+  <color name="loxy_surface_container_low">@android:color/system_surface_container_low_light</color>
+  <color name="loxy_surface_container">@android:color/system_surface_container_light</color>
+  <color name="loxy_surface_container_high">@android:color/system_surface_container_high_light</color>
+  <color name="loxy_surface_container_highest">@android:color/system_surface_container_highest_light</color>
+  <color name="loxy_on_surface">@android:color/system_on_surface_light</color>
+  <color name="loxy_on_surface_variant">@android:color/system_on_surface_variant_light</color>
+  <color name="loxy_outline">@android:color/system_outline_light</color>
+  <color name="loxy_outline_variant">@android:color/system_outline_variant_light</color>
+  <!-- One UI card colour: the raised surface lists and groups sit on. -->
+  <color name="loxy_card">@android:color/system_surface_container_lowest_light</color>
+  <!-- Call / answer green, harmonised with the primary colour at runtime where it is used. -->
+  <color name="loxy_call_green">#1DB954</color>
+  <!-- End-call / decline red, harmonised with the primary colour at runtime. -->
+  <color name="loxy_end_call_red">#E5372E</color>
+  <bool name="loxy_light_system_bars">true</bool>
+</resources>

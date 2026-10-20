@@ -25,7 +25,7 @@
   <style name="DialpadKeyNumberStyle">
     <item name="android:textColor">?attr/dialpad_text_color_primary</item>
     <item name="android:textSize">?attr/dialpad_key_numbers_size</item>
-    <item name="android:fontFamily">sans-serif-light</item>
+    <item name="android:fontFamily">sans-serif</item>
     <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">wrap_content</item>
     <item name="android:layout_marginBottom">?attr/dialpad_key_number_margin_bottom</item>
@@ -63,15 +63,20 @@
     <item name="android:layout_gravity">center</item>
   </style>
 
-  <style name="DialpadKeyButtonStyle">
+  <!-- Loxy: each key is a Material 3 tonal card (DialpadKeyButton extends MaterialCardView). -->
+  <style name="DialpadKeyButtonStyle" parent="Widget.Material3.CardView.Filled">
     <item name="android:soundEffectsEnabled">false</item>
     <item name="android:clickable">true</item>
     <item name="android:layout_width">0dp</item>
     <item name="android:layout_height">match_parent</item>
     <item name="android:layout_weight">15</item>
+    <item name="android:layout_margin">@dimen/loxy_dialpad_key_gap</item>
     <item name="android:minHeight">@dimen/dialpad_key_height</item>
-    <item name="android:background">@drawable/btn_dialpad_key</item>
     <item name="android:focusable">true</item>
+    <item name="cardBackgroundColor">?attr/loxy_dialpad_key_color</item>
+    <item name="cardElevation">0dp</item>
+    <item name="strokeWidth">0dp</item>
+    <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
   </style>
 
   <style name="DialpadKeyInternalLayoutStyle">

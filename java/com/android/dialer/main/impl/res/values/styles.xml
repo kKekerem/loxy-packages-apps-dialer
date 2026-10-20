@@ -26,7 +26,7 @@
     <!-- Required for actionmode/multiselect to render properly. -->
     <!-- TODO(a bug): Check to see if we can remove this after NewVoicemailFragment launches -->
     <item name="actionModeStyle">@style/MainActionModeStyle</item>
-    <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
+    <item name="actionBarTheme">@style/ThemeOverlay.Material3.ActionBar</item>
     <item name="dialpad_style">@style/Dialpad.Themed</item>
   </style>
 
@@ -34,14 +34,32 @@
     <!-- Required for actionmode/multiselect to render properly. -->
     <!-- TODO(a bug): Check to see if we can remove this after NewVoicemailFragment launches -->
     <item name="actionModeStyle">@style/MainActionModeStyle</item>
-    <item name="actionBarTheme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
+    <item name="actionBarTheme">@style/ThemeOverlay.Material3.ActionBar</item>
     <item name="dialpad_style">@style/Dialpad.Themed</item>
   </style>
 
-  <!-- Colors our actionbar in action mode to dialer theme color. -->
-  <style name="MainActionModeStyle" parent="@style/Widget.AppCompat.ActionMode">
-    <item name="background">?android:attr/colorPrimary</item>
+  <!-- Loxy: Material 3 contextual action bar on the container surface. -->
+  <style name="MainActionModeStyle" parent="@style/Widget.Material3.ActionMode">
+    <item name="background">?attr/colorSurfaceContainer</item>
     <item name="titleTextStyle">@style/ActionModeTitleTextStyle</item>
+  </style>
+
+  <!-- Loxy: Material 3 search bar container (M3 search bar colour role and full corner). -->
+  <style name="Widget.Loxy.Dialer.SearchBar" parent="Widget.Material3.CardView.Filled">
+    <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+    <item name="cardElevation">0dp</item>
+    <item name="strokeWidth">0dp</item>
+    <!-- Half of the 56dp bar height: the M3 full corner, as an absolute size so the
+         expand spring can morph it. -->
+    <item name="cardCornerRadius">28dp</item>
+    <item name="contentPadding">0dp</item>
+  </style>
+
+  <!-- Loxy: Material 3 (Expressive) navigation bar for the Phone tabs. -->
+  <style name="Widget.Loxy.Dialer.NavigationBar"
+      parent="Widget.Material3Expressive.BottomNavigationView">
+    <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+    <item name="labelVisibilityMode">labeled</item>
   </style>
 
   <!-- Colors our actionbar text in action mode to dialer white text color. -->

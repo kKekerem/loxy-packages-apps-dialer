@@ -70,4 +70,4 @@
 -keep class libcore.icu.ICU { *** get(...);}
 
 # AOSP support library:  Handle classes that use reflection.
--dontnote android.support.v4.app.NotificationCompatJellybean
+-dontnote androidx.core.app.NotificationCompatJellybean
