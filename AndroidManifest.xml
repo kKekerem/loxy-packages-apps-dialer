@@ -14,6 +14,7 @@
 -->
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
   coreApp="true"
   package="com.android.dialer"
   android:versionCode="2900000"
@@ -121,7 +122,9 @@
     android:supportsRtl="true"
     android:usesCleartextTraffic="false"
     android:enableOnBackInvokedCallback="false"
-    android:extractNativeLibs="true">
+    android:extractNativeLibs="true"
+    android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+    tools:replace="android:appComponentFactory">
   </application>
 
 </manifest>
