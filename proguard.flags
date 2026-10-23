@@ -2,3 +2,7 @@
 # com.google.errorprone.annotations but don't exist on Android.
 -dontwarn java.lang.ClassValue
 -dontwarn javax.lang.model.element.Modifier
+
+# Loxy: Glide 4.5 probes the support library appcompat (gone after the AndroidX
+# migration) and falls back when the class is missing at run time.
+-dontwarn android.support.v7.content.res.AppCompatResources
